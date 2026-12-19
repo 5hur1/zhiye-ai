@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="session" content="__SESSION__"><title>知页 · AI 题库</title>
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<aside><div class="brand"><img src="/logo.svg" width="39" alt="">知页<span>AI 题库</span></div>
+<nav><small>工作空间</small>
+<a href="#home" data-i="home">工作台</a><a href="#bank" data-i="book">我的题库</a><a href="#logs" data-i="history">查询记录</a>
+<small>连接与设置</small>
+<a href="#settings" data-i="sliders">模型设置</a><a href="#ocs" data-i="plug">OCS 接入</a></nav>
+<div class="foot"><div id="online"><i></i>本地服务运行中</div><code id="host"></code><br><button class="link" id="stop">停止服务</button></div></aside>
+<main><header><div><p id="date"></p><h1 id="pageTitle">工作台</h1></div>
+<div class="row"><button id="reload" title="刷新数据" aria-label="刷新数据" data-i="refresh"></button><a id="modelTag" href="#settings" data-i="cpu"><span>模型设置</span></a></div></header>
+<div id="guard" class="card row wrap" hidden role="alert"><span class="bad" id="guardMessage"></span><a href="#logs">查看记录</a><button id="resume" class="right">立即恢复 OCS 调用</button></div>
+<section id="home" hidden>
+<div class="banner" id="welcome"><div><h2>连接你的第一个 AI 模型</h2><p>填好 API 地址、密钥和模型名，就能开始搜题。</p>
+<a class="primary" href="#settings">配置模型 <b>→</b></a></div>
+<svg viewBox="0 0 300 148" aria-hidden="true">
+<g fill="none" stroke="#9ccc98"><ellipse cx="159" cy="90" rx="132" ry="49" transform="rotate(-14 159 90)"/><ellipse cx="159" cy="90" rx="102" ry="39" transform="rotate(-14 159 90)"/></g>
+<g stroke="#154e41" stroke-linejoin="round" stroke-width="2"><path fill="#194f43" d="m82 87 85-29 66 29v10l-85 32-66-32Z"/><path fill="#88d0a6" d="m82 87 85-32 66 32-85 32Z"/>
+<path fill="white" d="m82 65 85-29 66 29v10l-85 32-66-32Z"/><path fill="#c5ef84" d="m82 65 85-32 66 32-85 32Z"/>
+<path fill="#a5dcb6" d="m82 43 85-29 66 29v10l-85 32-66-32Z"/><path fill="#fffef6" d="m82 43 85-32 66 32-85 32Z"/>
+<path d="m122 43 47-18m-31 23 44-17m-30 23 25-10" stroke-linecap="round" stroke-width="4"/>
+<path fill="#cff692" d="M60 39Q60 57 44 57Q60 57 60 75Q60 57 76 57Q60 57 60 39Z"/><path fill="#154e41" d="M246 19Q246 33 234 33Q246 33 246 47Q246 33 258 33Q246 33 246 19Z"/></g></svg></div>
+<div id="stats"></div>
+<div class="grid"><form class="card" id="ask"><div class="title"><h2 data-i="spark">快速搜题</h2><button type="button" class="link" id="sample">填入示例</button></div>
+<div class="choices" id="types"></div>
+<label>题目<textarea required id="qtitle" rows="4" maxlength="20000" placeholder="输入或粘贴一道练习题…"></textarea></label>
+<label id="optionLabel">选项 <span>每行一个</span><textarea id="qoptions" rows="4" placeholder="A. 第一项&#10;B. 第二项" maxlength="30000"></textarea></label>
+<div class="row wrap"><label class="file" data-i="image"><input hidden type="file" id="pictures" multiple accept="image/png,image/jpeg,image/webp,image/gif"><span id="picLabel">附加图片</span></label><button type="button" class="link" id="unpic" hidden>移除</button>
+<label class="check"><input id="fresh" type="checkbox">跳过缓存</label><button class="primary right" data-i="search">查询答案</button></div>
+<div id="result" hidden aria-live="polite"></div></form>
+<div class="card"><div class="title"><h2 data-i="history">最近查询</h2><a href="#logs">全部记录 →</a></div><div id="recent"></div></div></div>
+</section>
+<section id="library" hidden><div class="card">
+<div class="title wrap"><div class="row wrap"><input id="term" type="search" placeholder="搜索题目或答案" maxlength="256" aria-label="搜索题目或答案"><select id="kind" aria-label="题型"></select><select id="filter" aria-label="状态"></select></div>
+<div class="row" id="bankTools"><input type="file" hidden id="infile" accept=".json"><button id="importBtn" data-i="up">导入</button><button id="exportBtn" data-i="down">导出</button><button class="primary" id="create" data-i="plus">新增题目</button></div>
+<button id="clean" class="danger">清空记录</button></div>
+<div class="scroll" id="table"></div><div class="row" id="pages"></div></div></section>
+<section id="settings" hidden><div class="grid"><form class="card" id="config" autocomplete="off">
+<div class="title"><h2 data-i="sliders">模型连接</h2><span class="pill">Chat Completions</span></div>
+<label>API 地址<input id="url" type="url" required placeholder="https://api.example.com/v1"></label>
+<p>支持基础地址或完整的 /chat/completions 地址。</p>
+<label>API 密钥 <span id="keyHint"></span><input id="key" type="password" autocomplete="new-password" placeholder="输入 API Key，本地无鉴权服务可留空"></label>
+<label class="check" id="removeKey"><input type="checkbox" id="clear">清除已保存的密钥</label>
+<label for="model">主模型</label><div class="row"><input id="model" list="models" placeholder="填写模型 ID 或从列表选择" required><datalist id="models"></datalist><button type="button" id="getModels">获取模型</button></div>
+<div id="modelList" hidden><select id="selectModel" aria-label="可用模型"></select></div>
+<label for="fallback">备用模型（可选）</label><div class="row"><input id="fallback" list="models" placeholder="输入另一个模型 ID，留空关闭"><button type="button" id="testFallback">测试备用</button></div>
+<p>共用上方的地址和密钥。主模型超时或答案无法解析时，自动切换一次，可能产生额外费用。</p>
+<label>请求超时（秒）<input type="number" min="5" max="180" id="timeout" required></label>
+<label class="check"><input type="checkbox" id="cache">自动收录并复用 AI 文字答案</label>
+<label class="check"><input type="checkbox" id="vision">允许发送题目图片给视觉模型</label>
+<div id="notice" aria-live="polite"></div><div class="actions"><button type="button" id="test" data-i="plug">测试连接</button><button class="primary" data-i="check">保存设置</button></div></form>
+<div class="card guide"><h2 data-i="info">配置说明</h2><h3>使用云端 API</h3><p>按供应商文档填写兼容地址和模型 ID，使用 HTTPS。测试连接会向该地址发送一次简短请求，可能产生费用。</p>
+<h3>使用本地 Ollama</h3><code>http://127.0.0.1:11434/v1</code><p>先启动 Ollama，再获取已安装的模型。未启用鉴权时密钥留空。</p>
+<h3>数据与隐私</h3><p>密钥由当前 Windows 账户加密保存。题库与记录保存在本机。未命中题库时，题目和选项会发送给所配置的模型。</p>
+<p>图片仅在启用后发送，不存储图片或缓存图片题答案。关闭自动收录后，仍会查询人工核验的题目。</p></div></div></section>
+<section id="ocs" hidden><div class="grid"><div class="card"><div class="title"><h2 data-i="plug">OCS 题库配置</h2><span class="pill">本机专用</span></div>
+<p id="lastOcs"></p><div class="ocsTip"><strong>1.7 · 防止填空重复写入</strong><p>请在作业页外替换旧配置，只保留一个「知页 AI 题库 1.7」。在 OCS「通用 → 全局设置」关闭「题库缓存功能」。知页本地缓存可保留。</p><p>单题补填时，在 OCS 在线搜题里输入「知页补填：」并紧接完整题干。只查知页本地题库，不触发重新答题或提交。其他已启用的题库也可能收到搜索内容。</p></div><pre id="preview"></pre><div class="row wrap"><button class="primary" id="copy" data-i="copy">复制完整配置</button><button id="download" data-i="down">下载 JSON</button><button class="link right" id="rotate">重置令牌</button></div>
+<p>预览已隐藏令牌。复制和下载会包含本机访问令牌，请勿分享。配置不含模型密钥。</p></div>
+<div class="card guide"><h2>接入步骤</h2><h3>01　测试模型</h3><p>在「模型设置」保存并测试连接，再到工作台试查一道练习题。</p>
+<h3>02　粘贴题库配置</h3><p>先备份原配置。打开 OCS 的题库配置，粘贴完整数组并保存。使用过程中保持启动窗口运行。</p>
+<h3>03　允许访问本机</h3><p>在脚本管理器中允许访问 127.0.0.1。若脚本没有声明该地址，在元信息区加入一行</p><code>// @connect 127.0.0.1</code>
+<h3>04　验证连接</h3><p>在 OCS 在线搜题中查询一道练习题，检查「查询记录」是否出现来源为 OCS 的请求。</p></div></div></section>
+</main>
+<dialog id="editor"><form id="editForm"><div class="title"><h2 id="editTitle"></h2><button class="close" type="button" aria-label="关闭">×</button></div>
+<label>题型<select id="etype"></select></label><label>题目<textarea id="etitle" required rows="3"></textarea></label>
+<label>选项 <span>每行一个</span><textarea id="eoptions" rows="4"></textarea></label>
+<label>正确答案 <span>多选、多空用 # 分隔</span><textarea id="eanswer" required rows="3"></textarea></label>
+<div class="actions"><button class="danger" type="button" id="delete">删除</button><button class="primary right">保存并核验</button></div></form></dialog>
+<dialog id="detail"><div class="title"><h2>查询详情</h2><button class="close" aria-label="关闭">×</button></div><div id="detailContent"></div><div class="actions"><button class="primary" id="retry">带回工作台</button></div></dialog>
+<div id="toast" hidden role="status"></div></body></html>
